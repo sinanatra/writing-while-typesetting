@@ -27,6 +27,13 @@ export const page_sizes = {
     h: 297,
     margins: { top: 5, right: 5, bottom: 5, left: 5 },
   },
+   A4h: {
+    id: "A4h",
+    label: "A4 (297×210mm)",
+    w: 297,
+    h: 210,
+    margins: { top: 5, right: 5, bottom: 5, left: 5 },
+  },
   Letter: {
     id: "Letter",
     label: "Letter (216×279mm)",

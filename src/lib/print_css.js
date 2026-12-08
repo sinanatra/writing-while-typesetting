@@ -1,5 +1,5 @@
-export function inject_print_css(
-  s,
+export function inject_print_css({
+  size: s,
   margins,
   columns,
   column_gap,
@@ -9,8 +9,8 @@ export function inject_print_css(
   justify,
   hyphens,
   print_mode,
-  spread_gutter
-) {
+  spread_gutter,
+}) {
   const mm = (n) => `${n}mm`;
   const sheet_w = print_mode === "spreads" ? s.w * 2 + spread_gutter : s.w;
   const sheet_h = s.h;

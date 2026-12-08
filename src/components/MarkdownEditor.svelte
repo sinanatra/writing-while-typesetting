@@ -1,29 +1,47 @@
 <script>
-  export let markdown;
-  export let storage_text = "";
-  export let pages_len = 0;
-  export let columns = 1;
+  import { tick } from "svelte";
 
-  export let on_paste = () => {};
-  export let on_drop = () => {};
-  export let prevent = (e) => e.preventDefault();
+  let { value = $bindable(""), meta = "", status = "", onimages } = $props();
+  let textarea;
 
-  export let taEl;
+  const is_image = (f) => f?.type.startsWith("image/");
+
+  // transform(text, start, end) => { text, cursor }
+  export function edit(transform) {
+    const start = textarea?.selectionStart ?? value.length;
+    const end = textarea?.selectionEnd ?? value.length;
+    const result = transform(value, start, end);
+    value = result.text;
+    tick().then(() => {
+      textarea?.setSelectionRange(result.cursor, result.cursor);
+      textarea?.focus();
+    });
+  }
+
+  export const focus = () => textarea?.focus();
+
+  function drop(e) {
+    e.preventDefault();
+    const files = Array.from(e.dataTransfer.files ?? []).filter(is_image);
+    if (files.length) onimages(files);
+  }
+
+  function paste(e) {
+    const item = Array.from(e.clipboardData?.items ?? []).find(is_image);
+    if (!item) return;
+    e.preventDefault();
+    onimages([item.getAsFile()]);
+  }
 </script>
 
-<section class="left" on:dragover|preventDefault={prevent} on:drop={on_drop}>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<section class="left" ondragover={(e) => e.preventDefault()} ondrop={drop}>
   <div class="editor">
     <div class="header">
       <div>Markdown</div>
-      <div class="meta">{pages_len} pages · {columns} col</div>
-      <div class="storage-indicator">{storage_text}</div>
+      <div class="meta">{meta}</div>
     </div>
-
-    <textarea
-      bind:value={markdown}
-      bind:this={taEl}
-      spellcheck="false"
-      on:paste={on_paste}
-    ></textarea>
+    <textarea bind:value bind:this={textarea} spellcheck="false" onpaste={paste}></textarea>
+    <div class="hint storage-indicator">{status}</div>
   </div>
 </section>
